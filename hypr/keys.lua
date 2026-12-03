@@ -439,6 +439,43 @@ return function(cfg, dir)
   -------------------------------------------------------------------------
 
   local rep = { repeating = true }
+  if option("umlaut_dead_key", true) then
+    local function enter() hl.dispatch(hl.dsp.submap("omacmd-umlaut")) end
+    map("ALT + U", "⌥U umlaut dead key", {
+      -- Hyprland swallows the U, so GUI apps see a lone Alt tap and focus their
+      -- menu (Chromium, Slack, Firefox). Alt+F24 cancels that.
+      default = function()
+        hl.dispatch(hl.dsp.send_key_state({ mods = "ALT", key = "F24", state = "down" }))
+        hl.dispatch(hl.dsp.send_key_state({ mods = "ALT", key = "F24", state = "up" }))
+        enter()
+      end,
+      terminal = enter,
+    })
+    hl.define_submap("omacmd-umlaut", function()
+      local reset = hl.dsp.submap("reset")
+      -- Chromium and Electron ignore non-ASCII keys from wtype, so let fcitx5
+      -- commit the character through Ctrl+Shift+U hex entry. KP_Space ends
+      -- the entry even while Shift is still held; Shift+Space would not.
+      local function character(keys, text)
+        hl.bind(keys, function()
+          hl.dispatch(reset)
+          hl.exec_cmd(("wtype -M ctrl -M shift -k u -m shift -m ctrl %x -k KP_Space"):format(utf8.codepoint(text)))
+        end)
+      end
+      for key, pair in pairs({ A = {"ä", "Ä"}, E = {"ë", "Ë"}, I = {"ï", "Ï"},
+                               O = {"ö", "Ö"}, U = {"ü", "Ü"}, Y = {"ÿ", "Ÿ"} }) do
+        character(key, pair[1])
+        character("SHIFT + " .. key, pair[2])
+      end
+      character("space", "¨")
+      -- Allow Shift to be pressed between the prefix and an uppercase letter.
+      for _, shift in ipairs({ "Shift_L", "Shift_R" }) do
+        hl.bind(shift, hl.dsp.no_op(), { ignore_mods = true, non_consuming = true })
+      end
+      hl.bind("Escape", reset)
+      hl.bind("catchall", reset, { ignore_mods = true, non_consuming = true })
+    end)
+  end
   map("SUPER + LEFT", "⌘← line start", { default = K("Home"), terminal = C("A") }, rep)
   map("SUPER + RIGHT", "⌘→ line end", { default = K("End"), terminal = C("E") }, rep)
   map("SUPER + UP", "⌘↑ top", { default = C("Home"), files = A("Up"), terminal = CS("Prior") }, rep)

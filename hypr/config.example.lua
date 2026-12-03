@@ -5,6 +5,10 @@ return {
   -- false keeps Linux behaviour for ⌃ (terminals are never affected).
   emacs_ctrl_keys = true,
 
+  -- Press Alt+U, release it, then type a letter (u → ü, Shift+U → Ü).
+  -- Set false to keep application shortcuts on Alt+U.
+  umlaut_dead_key = true,
+
   -- Show the ⌘Tab switcher overlay (omacmd.switcher shell plugin).
   -- false switches focus directly on each Tab press instead.
   switcher_ui = true,

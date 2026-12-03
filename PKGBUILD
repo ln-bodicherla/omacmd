@@ -6,7 +6,7 @@ pkgdesc="macOS keyboard shortcuts, per app, for Omarchy (Hyprland)"
 arch=('any')
 url="https://github.com/ln-bodicherla/omacmd"
 license=('MIT')
-depends=('hyprland>=0.56' 'jq' 'python')
+depends=('hyprland>=0.56' 'jq' 'python' 'wtype')
 optdepends=('ghostty: terminal shortcuts like ⌘K')
 checkdepends=('lua')
 install=omacmd.install
