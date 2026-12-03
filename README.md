@@ -30,6 +30,7 @@ rough edges, and please open an issue with your app and what happened.
 
 - Omarchy with Hyprland 0.56 or later (Lua config)
 - `jq`, `python3` (installer)
+- `wtype` and fcitx5 (Omarchy's default input method) for Alt+U umlaut composition
 - Ghostty, optionally, for terminal shortcuts like ⌘K
 
 ## Install
@@ -82,6 +83,7 @@ omacmd uninstall    remove every hook (keeps your settings file)
 |---|---|
 | ⌘← ⌘→ / ⌘↑ ⌘↓ | line start / end, document top / bottom |
 | ⌥← ⌥→ | word left / right |
+| ⌥U, then a letter | Release Alt+U, then type a/e/i/o/u/y for ä/ë/ï/ö/ü/ÿ. Hold Shift with the letter for uppercase, press Space for ¨, or Esc to cancel. Set `umlaut_dead_key = false` to give Alt+U back to apps. |
 | add ⇧ | select instead of move |
 | ⌘⌫ ⌥⌫ ⌥⌦ | delete to line start, delete word, delete word forward |
 | ⌃A ⌃E ⌃K ⌃F ⌃B ⌃N ⌃P ⌃D ⌃H | Mac text-field editing (`emacs_ctrl_keys`) |

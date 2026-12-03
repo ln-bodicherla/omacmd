@@ -5,6 +5,7 @@ tick each line. Note the app and what happened for anything that fails.
 
 ## Chromium (and Firefox if installed)
 
+- [ ] In a Chromium page field, the Chromium address bar and a Slack draft, Alt+U then u inserts ü and focus stays put. Repeat with Shift+U for Ü and Space for ¨.
 - [ ] ⌘T new tab, ⌘W closes the tab (not the window), ⌘⇧T reopens it
 - [ ] ⌘L focuses the address bar, ⌘R reloads, ⌘⇧R hard-reloads
 - [ ] ⌘1 / ⌘9 jump to first / last tab; ⌘⇧] and ⌘⌥→ next tab
@@ -19,6 +20,7 @@ tick each line. Note the app and what happened for anything that fails.
 
 ## Ghostty
 
+- [ ] Alt+U followed by u or Shift+U types ü or Ü at the prompt. Repeat in a GUI text field with a/o/e/i/y.
 - [ ] ⌘T new tab, ⌘W closes it, ⌘1 / ⌘2 switch tabs, ⌘N new window
 - [ ] ⌘D / ⌘⇧D split right / down, ⌘⌥arrows move between splits
 - [ ] ⌘K clears the screen (new window after install)

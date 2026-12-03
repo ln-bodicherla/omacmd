@@ -82,9 +82,16 @@ check("found Omarchy bindings to test", #sources > 100 or #sources == 0, true)
 -- keys.lua loads against a stub and binds what it promises -------------------
 
 local binds = {}
+local composition = {}
 local function dsp() return setmetatable({}, { __index = function() return function() return {} end end }) end
 hl = {
-  bind = function(keys, _, opts) binds[#binds + 1] = { keys = keys, opts = opts or {} } end,
+  define_submap = function(name, register)
+    local bind = hl.bind
+    hl.bind = function(keys, action) composition[keys] = action end
+    register()
+    hl.bind = bind
+  end,
+  bind = function(keys, action, opts) binds[#binds + 1] = { keys = keys, action = action, opts = opts or {} } end,
   unbind = function() end,
   on = function() return { remove = function() end } end,
   timer = function() end, dispatch = function() end, exec_cmd = function() end,
@@ -105,6 +112,31 @@ check("⌘T bound", by_desc["⌘T"], "SUPER + T")
 check("⌘C left to Omarchy", by_desc["⌘C"], nil)
 check("⌘Tab bound", by_desc["⌘Tab switch windows"], "SUPER + TAB")
 check("⌥← bound", by_desc["⌥← word left"], "ALT + LEFT")
+check("⌥U bound", by_desc["⌥U umlaut dead key"], "ALT + U")
+local typed
+hl.exec_cmd = function(command) typed = command end
+for key, hex in pairs({ U = "fc", ["SHIFT + U"] = "dc", A = "e4", ["SHIFT + Y"] = "178", space = "a8" }) do
+  composition[key]()
+  check("umlaut " .. key, typed, "wtype -M ctrl -M shift -k u -m shift -m ctrl " .. hex .. " -k KP_Space")
+end
+-- ⌥U must not reach the app as a lone Alt tap (it would focus the menu).
+local compose_action
+for _, b in ipairs(binds) do
+  if b.keys == "ALT + U" then compose_action = b.action end
+end
+local function sent_keys(window)
+  local sent = {}
+  hl.get_active_window = function() return window end
+  hl.dsp.send_key_state = function(k) return k end
+  hl.dispatch = function(k) if type(k) == "table" and k.key then sent[#sent + 1] = k.key .. ":" .. k.state end end
+  compose_action()
+  hl.dispatch = function() end
+  return table.concat(sent, " ")
+end
+check("⌥U cancels the lone Alt tap", sent_keys({ class = "chromium", tags = { "chromium-based-browser*" } }),
+  "F24:down F24:up")
+check("⌥U sends nothing extra to terminals", sent_keys({ class = "foot", tags = { "terminal*" } }), "")
+hl.get_active_window = function() return nil end
 check("⌃⇧→ bound", by_desc["⌃⇧→ move window to next workspace"], "CTRL + SHIFT + RIGHT")
 check("⌘-click bound", by_desc["⌘-click (sent as ⌃-click)"], "SUPER + mouse:272")
 check("after() hook ran", after_called, true)
